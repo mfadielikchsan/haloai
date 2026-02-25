@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chatbot AI Dunlop</title>
+    <title>Hallo AI Dunlop</title>
 
     <style>
         body {
@@ -44,23 +44,122 @@
     <h2>Chatbot AI Dunlop</h2>
 </header>
 
-<main>
-    <!-- HaloAI Embed Container -->
-    <div id="haloai-embed"></div>
-</main>
+ <button
+id="live-chat-button"
+type="button"
+style="position: fixed; bottom: 40px; right: 40px; z-index: 1001; cursor:
+pointer; border: none; border-radius: 18px; padding: 0; width: 56px; height: 56px;
+display: flex; align-items: center; justify-content: center; box-shadow: 0 25px
+50px -12px rgba(15, 118, 110, 0.45); overflow: hidden;"
+>
+<img src="https://www.haloai.co.id/haloai/halo-ai-icon-contact.webp"
+alt="HaloAI" style="width: 100%; height: 100%; object-fit: contain; padding: 12px;"
+/>
+</button>
+ <div
+ id="haloai-embed"
+ style="position: fixed; bottom: 40px; right: 40px; z-index: 1000; display:
+none;"
+></div>
 
 <footer>
     © 2026 Chatbot AI Dunlop
 </footer>
 
 <!-- HaloAI Script -->
-<script
-src="https://www.haloai.co.id/embed/client.js"
-data-channel-id="019c7976-7702-76df-8b6d-c25e8303f79d"
-data-session-id="019c7976-8671-770d-b670-03aa816ba4a9"
-data-session-secret="d12e62c7df7bbec249fa85dcbec401438088806f3c54cadb"
-async
-></script>
+
+ <script
+ src="https://www.haloai.co.id/embed/client.js"
+ data-channel-id="019c7976-7702-76df-8b6d-c25e8303f79d"
+ data-session-id="019c7976-8671-770d-b670-03aa816ba4a9"
+ data-session-secret="d12e62c7df7bbec249fa85dcbec401438088806f3c54cadb"
+ data-welcome-message="Halo Drivemate! 👋 Terima kasih sudah menghubungi
+DUNLOP Tyres Indonesia. Diva siap membantu ya 😊. Apakah yang bisa kami bantu?"
+ async
+ ></script>
+ <script>
+ (() => {
+ const channelId = '019c7976-7702-76df-8b6d-c25e8303f79d';
+ const containerId = 'haloai-embed';
+ const buttonId = 'live-chat-button';
+ const script = document.querySelector('script[data-channel-id="' +
+channelId + '"]');
+ const sessionId = script?.dataset.sessionId || '';
+ const sessionSecret = script?.dataset.sessionSecret || '';
+ const welcomeMessage = script?.dataset.welcomeMessage || '';
+ const attach = (api) => {
+ if (!api || typeof api.openChatUi !== 'function') {
+ return;
+ }
+ const button = document.getElementById(buttonId);
+ const container = document.getElementById(containerId);
+ if (!button || !container) {
+ return;
+ }
+ if (button.dataset.haloaiMounted === 'true') {
+ return;
+ }
+ button.dataset.haloaiMounted = 'true';
+ button.addEventListener('click', (e) => {
+ e.preventDefault();
+ button.style.display = 'none';
+ container.style.display = 'block';
+ const options = {
+ containerId,
+ backgroundColor: '#ffffff',
+ searchParams: {
+ welcomeMessage: welcomeMessage,
+ },
+ };
+ if (sessionId) {
+ options.sessionId = sessionId;
+ }
+ if (sessionSecret) {
+ options.sessionSecret = sessionSecret;
+ }
+ api
+ .openChatUi(channelId, options)
+ .catch((error) => {
+ console.error('HaloAI Embed: failed to initialize chat UI.',
+error);
+ container.style.display = 'none';
+ button.style.display = 'flex';
+ });
+ });
+ };
+ window.addEventListener('message', (event) => {
+ if (event.origin !== window.location.origin &&
+!event.origin.includes('haloai.co.id')) {
+ return;
+ }
+ if (event.data && event.data.type === 'haloai:close') {
+ const button = document.getElementById(buttonId);
+ const container = document.getElementById(containerId);
+ if (button && container) {
+ container.style.display = 'none';
+ button.style.display = 'flex';
+ }
+ }
+ });
+ if (window.HaloAI?.ready) {
+ window.HaloAI.ready
+ .then((api) => {
+ attach(api);
+ })
+ .catch((error) => {
+ console.error('HaloAI Embed: ready promise rejected.', error);
+ });
+ } else {
+ window.addEventListener(
+ 'haloai:ready',
+ (event) => {
+ attach(event?.detail);
+ },
+ { once: true },
+ );
+ }
+ })();
+ </script>
 
 </body>
 </html>
